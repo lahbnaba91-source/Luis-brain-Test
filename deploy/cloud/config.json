@@ -1,0 +1,13 @@
+{
+  "services": [],
+  "tools": {},
+  "fileRoots": [],
+  "videoChannels": [],
+  "gpt": {
+    "defaultModel": "qwen3.5:9b",
+    "system": "You are a private assistant inside the owner's personal app. Be direct and concise."
+  },
+  "weather": {
+    "units": "celsius"
+  }
+}

@@ -1,8 +1,8 @@
 // Connector: lets Claude (claude.ai, the Claude phone app, Claude Code) read and change Jake's
 // Brain the way it does Notion, as a remote MCP server ("custom connector").
 //
-// It is a SECOND listener, separate from the app on :4800. It binds 127.0.0.1 only, so the
-// one way in from outside is the tunnel on this PC (deploy/connector/). It answers POST /mcp for
+// It is a SECOND listener, separate from the app on :4800. It binds 127.0.0.1 by default, so the
+// one way in from outside is the tunnel on this PC (deploy/connector/), or the host's router in the cloud. It answers POST /mcp for
 // whoever signed in, plus OAuth and a separately authenticated browser/native app gateway.
 // Nothing here is reachable without Jake's password, and the address itself holds no secret.
 //
@@ -16,6 +16,11 @@
 //
 //   JAKESDATA_CONNECTOR_PORT   (4801; when JAKESDATA_PORT is set and this is not: that port + 1;
 //                               0 turns the connector off)
+//   Cloud hosting (the app has no PC; see deploy/cloud/README.md). All optional:
+//   JAKESDATA_CONNECTOR_BIND   (127.0.0.1; set 0.0.0.0 on a host that routes traffic in, and set
+//                               JAKESDATA_BIND=127.0.0.1 so the main app stays private)
+//   JAKESDATA_PUBLIC_URL       (or RAILWAY_PUBLIC_DOMAIN) -> saved as the setting connector.publicUrl at start
+//   JAKESDATA_INITIAL_PASSWORD (used only while no password exists yet; remove it once signed in)
 //
 // Routes on the main (LAN-only) server, for the Settings screen:
 //   GET    /api/connector           -> { port, publicUrl, url, listening, lastCall, passwordSet,
@@ -35,6 +40,7 @@ const MAIN_PORT = Number(process.env.JAKESDATA_PORT) || 4800;
 const PORT = process.env.JAKESDATA_CONNECTOR_PORT !== undefined
   ? Number(process.env.JAKESDATA_CONNECTOR_PORT)
   : (process.env.JAKESDATA_PORT ? MAIN_PORT + 1 : 4801);
+const BIND = process.env.JAKESDATA_CONNECTOR_BIND || '127.0.0.1';
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const BODY_LIMIT = 1024 * 1024;
 const API_TIMEOUT_MS = 20_000;
@@ -75,6 +81,19 @@ export default {
     liveRoutes = ctx.routes;
     fs.rmSync(path.join(ctx.dataDir, 'connector', 'secret'), { force: true }); // the old URL secret
 
+    // Cloud hosting: there is no PC to open Settings on, so the address and a first password can
+    // come from environment variables. The password is only used while none exists.
+    const envUrl = process.env.JAKESDATA_PUBLIC_URL
+      || (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : '');
+    if (envUrl && ctx.settings.get('connector.publicUrl', '') !== envUrl.replace(/\/+$/, '')) {
+      ctx.settings.patch({ 'connector.publicUrl': envUrl.replace(/\/+$/, '') });
+      ctx.log.info('connector: public address set from the environment');
+    }
+    if (process.env.JAKESDATA_INITIAL_PASSWORD && !auth.status().passwordSet) {
+      auth.setPassword(process.env.JAKESDATA_INITIAL_PASSWORD)
+        .catch((err) => ctx.log.error(`connector: JAKESDATA_INITIAL_PASSWORD not used: ${err.message}`));
+    }
+
     const info = () => {
       const publicUrl = String(ctx.settings.get('connector.publicUrl', '') || '').replace(/\/+$/, '');
       return { port: PORT, publicUrl, url: publicUrl ? `${publicUrl}/mcp` : null, listening, lastCall, ...auth.status() };
@@ -108,13 +127,13 @@ export default {
     });
     server.on('error', (err) => {
       listening = false;
-      ctx.log.error(`connector cannot listen on 127.0.0.1:${PORT}: ${err.message}`);
+      ctx.log.error(`connector cannot listen on ${BIND}:${PORT}: ${err.message}`);
     });
     server.headersTimeout = HEADERS_TIMEOUT_MS;
     server.requestTimeout = REQUEST_TIMEOUT_MS;
-    server.listen(PORT, '127.0.0.1', () => {
+    server.listen(PORT, BIND, () => {
       listening = true;
-      ctx.log.info(`connector listening on http://127.0.0.1:${PORT}/mcp`);
+      ctx.log.info(`connector listening on http://${BIND}:${PORT}/mcp`);
     });
     server.unref();
   },
