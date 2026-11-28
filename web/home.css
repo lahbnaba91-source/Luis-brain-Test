@@ -1,0 +1,168 @@
+/* Home screen for the iPhone 16 Pro Max (440 x 956 pt, 1320 x 2868 px at 3x).
+   Loaded after styles.css, so it only overrides the launcher. Phone first: everything below is
+   sized for a 440 pt wide screen; wider screens centre the same column. */
+
+:root {
+  --home-bg: #e9e9ee;
+  --w-bg: #fafafa;
+  --w-text: #151515;
+  --w-muted: #6b6b70;
+  --w-pill: #eeeeef;
+  --w-green: #a9ee91;
+  --w-blue: #a9d8f2;
+  --w-ink: #14211a;
+  --w-line: rgba(20, 33, 26, 0.16);
+  --tile: 68px;
+  --tile-radius: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --home-bg: #000000;
+    --w-bg: #1c1c1e;
+    --w-text: #f5f5f7;
+    --w-muted: #98989d;
+    --w-pill: #2c2c2e;
+    --w-green: #2f5a37;
+    --w-blue: #2b4f68;
+    --w-ink: #0b130e;
+    --w-line: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.home {
+  background: var(--home-bg);
+  padding: calc(var(--sat) + var(--banner-h) + 12px) calc(22px + var(--sar)) calc(var(--sab) + 12px) calc(22px + var(--sal));
+  max-width: 440px;
+  margin: 0 auto;
+  width: 100%;
+}
+html { background: var(--home-bg); }
+
+.home-date { display: none; }
+
+/* ------------------------------------------------------------------ widget */
+
+.widgets { margin: 0 0 26px; }
+
+.widget {
+  background: var(--w-bg);
+  color: var(--w-text);
+  border-radius: 28px;
+  padding: 20px 18px 18px;
+  overflow: hidden;
+}
+
+.w-head { display: flex; align-items: center; justify-content: space-between; }
+.w-title { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.6px; line-height: 1.1; }
+.w-plus {
+  width: 44px; height: 44px; border-radius: 22px;
+  border: 1px solid var(--w-line);
+  display: grid; place-items: center;
+  color: var(--w-text);
+}
+.w-plus svg { width: 22px; height: 22px; }
+.w-plus:active { background: var(--w-pill); }
+
+.w-label { margin: 14px 0 0; font-size: 14px; color: var(--w-muted); }
+.w-big { margin: 2px 0 0; display: flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+.w-num { font-size: 56px; font-weight: 500; letter-spacing: -2px; line-height: 1.05; }
+.w-unit { font-size: 26px; font-weight: 500; margin-left: 2px; color: var(--w-muted); }
+
+.w-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 2px; }
+.w-row .w-big { margin: 0; }
+.w-pill { background: var(--w-pill); border-radius: 20px; padding: 10px 16px; min-width: 112px; margin-bottom: 6px; }
+.w-pill-k { font-size: 14px; color: var(--w-muted); }
+.w-pill-v { margin-top: 2px; font-size: 22px; font-weight: 500; letter-spacing: -0.4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+
+.w-cards {
+  display: flex; gap: 10px; margin-top: 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  margin-left: -18px; margin-right: -18px; padding: 0 18px;
+  scrollbar-width: none;
+}
+.w-cards::-webkit-scrollbar { display: none; }
+.w-card {
+  flex: 0 0 82%;
+  scroll-snap-align: start;
+  height: 158px;
+  border-radius: 26px;
+  padding: 16px 16px 16px 18px;
+  display: flex; justify-content: space-between;
+  color: #101410;
+  position: relative;
+}
+@media (prefers-color-scheme: dark) { .w-card { color: #f2f2f7; } }
+.w-card.green { background: var(--w-green); }
+.w-card.blue { background: var(--w-blue); }
+.w-card-text { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.w-card-k { font-size: 17px; }
+.w-card-v { font-size: 30px; font-weight: 500; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.w-card-s { font-size: 13px; opacity: 0.72; margin-top: 2px; }
+
+.w-gauge {
+  width: 60px; height: 100%;
+  border-radius: 30px;
+  background: repeating-linear-gradient(to bottom, var(--w-line) 0 2px, transparent 2px 6px);
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+.w-fill {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  min-height: 60px;
+  border-radius: 30px;
+  background: var(--w-ink);
+  color: #fff;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 14px;
+  font-size: 14px; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  height: calc(60px + (100% - 60px) * var(--p, 0) / 100);
+  transition: height 400ms ease;
+}
+
+.w-foot { margin: 12px 2px 0; font-size: 12px; color: var(--w-muted); }
+
+/* ------------------------------------------------------------------ icons + dock */
+
+.grid {
+  grid-template-columns: repeat(4, 68px);
+  justify-content: space-between;
+  row-gap: 22px;
+  padding: 0;
+}
+.tile-btn { max-width: 76px; gap: 7px; }
+.tile-label { font-size: 12px; font-weight: 500; }
+
+.dock {
+  padding: 12px 16px;
+  border-radius: 34px;
+  grid-template-columns: repeat(4, 68px);
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+/* ------------------------------------------------------------------ edit sheet */
+
+.w-sheet-back { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.4); display: flex; align-items: flex-end; justify-content: center; }
+.w-sheet {
+  width: 100%; max-width: 440px;
+  background: var(--w-bg); color: var(--w-text);
+  border-radius: 28px 28px 0 0;
+  padding: 22px 20px calc(var(--sab) + 20px);
+}
+.w-sheet h3 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+.w-sheet p { margin: 0 0 16px; font-size: 14px; color: var(--w-muted); }
+.w-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.w-field label { display: block; font-size: 13px; color: var(--w-muted); margin-bottom: 6px; }
+.w-field input {
+  width: 100%; min-height: 48px; font-size: 18px;
+  border-radius: 14px; border: 0; background: var(--w-pill); color: var(--w-text);
+  padding: 0 14px;
+}
+.w-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.w-btn { min-height: 50px; border-radius: 25px; font-size: 17px; font-weight: 600; background: var(--w-pill); }
+.w-btn.primary { background: var(--w-ink); color: #fff; }
+@media (prefers-color-scheme: dark) { .w-btn.primary { background: #f5f5f7; color: #0b130e; } }

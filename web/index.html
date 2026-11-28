@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="/icons/icon-180.png">
   <link rel="icon" type="image/png" href="/icons/favicon.png">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/home.css">
   <link rel="modulepreload" href="/kit.js">
 </head>
 <body>
@@ -24,6 +25,7 @@
 
   <main id="home" class="home" aria-label="Home">
     <p id="home-date" class="home-date" aria-live="off"></p>
+    <section id="widgets" class="widgets" aria-label="Widgets"></section>
     <div id="grid" class="grid" aria-label="Apps"></div>
     <div id="dock" class="dock" aria-label="Dock"></div>
   </main>
@@ -33,5 +35,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="/launcher.js"></script>
+  <script type="module" src="/usage-widget.js"></script>
 </body>
 </html>
